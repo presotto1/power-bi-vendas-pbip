@@ -1,7 +1,7 @@
 # 📊 CARBON BI — Inteligência Comercial (Power BI Project `.pbip`)
 
 > [!IMPORTANT]
-> **Aviso sobre os Dados (Base 100% Sintética):** Todos os dados, clientes, transações, produtos, custos e métricas utilizados neste projeto são **100% fictícios (base sintética)**, gerados exclusivamente para fins de estudo, modelagem dimensional (Kimball) e portfólio — trata-se da mesma base sintética utilizada na versão Web interativa do dashboard.
+> **Aviso sobre os Dados (Base 100% Sintética):** Todos os dados, clientes, transações, produtos, custos e métricas utilizados neste projeto são **100% fictícios (base sintética)**, gerados exclusivamente para fins de estudo, modelagem dimensional (Kimball) e portfólio.
 
 Projeto executivo de Business Intelligence desenvolvido no padrão moderno **Power BI Project (`.pbip`)** com **Semantic Model em TMDL** e **Relatório em PBIR v4.0**, pronto para versionamento em Git e integração com Microsoft Fabric.
 
