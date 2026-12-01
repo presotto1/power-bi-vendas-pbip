@@ -1,0 +1,152 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 460,
+            "y": 240
+          },
+          "nodeIndex": "fVendas",
+          "nodeLineageTag": "713e1255-6af0-5769-835f-8cf8ee0be47f",
+          "size": {
+            "height": 270,
+            "width": 230
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 80,
+            "y": 50
+          },
+          "nodeIndex": "dCalendario",
+          "nodeLineageTag": "cd5bab92-9238-5036-b471-ff7f0ac5e1ae",
+          "size": {
+            "height": 310,
+            "width": 230
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 840,
+            "y": 50
+          },
+          "nodeIndex": "dProduto",
+          "nodeLineageTag": "2184082a-e18c-5a55-95c2-eee28560ea87",
+          "size": {
+            "height": 290,
+            "width": 230
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 80,
+            "y": 420
+          },
+          "nodeIndex": "dLocalidade",
+          "nodeLineageTag": "d2be6cbf-b86e-5ce7-9440-2ac84b0537fe",
+          "size": {
+            "height": 250,
+            "width": 230
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 840,
+            "y": 400
+          },
+          "nodeIndex": "dCliente",
+          "nodeLineageTag": "bca01c82-1865-59bc-92c7-ec7604e6b6f6",
+          "size": {
+            "height": 240,
+            "width": 230
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 460,
+            "y": 40
+          },
+          "nodeIndex": "dCanal",
+          "nodeLineageTag": "efb34399-0ef1-51c9-a2ec-d78d367661e4",
+          "size": {
+            "height": 150,
+            "width": 230
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1140,
+            "y": 50
+          },
+          "nodeIndex": "_Medidas",
+          "nodeLineageTag": "032b660a-a211-5b11-9dee-aca59c95d654",
+          "size": {
+            "height": 320,
+            "width": 240
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1140,
+            "y": 410
+          },
+          "nodeIndex": "pMetrica",
+          "nodeLineageTag": "38196f9f-0568-53c8-8a62-e4ab92ad7c50",
+          "size": {
+            "height": 160,
+            "width": 240
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 1140,
+            "y": 600
+          },
+          "nodeIndex": "pTopN",
+          "nodeLineageTag": "6a6b8b64-0df2-5f02-8835-dfce69acd0d4",
+          "size": {
+            "height": 160,
+            "width": 240
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 460,
+            "y": 560
+          },
+          "nodeIndex": "pCanal",
+          "nodeLineageTag": "df618392-beb1-58bc-9e4e-3bf17b8960a8",
+          "size": {
+            "height": 150,
+            "width": 230
+          },
+          "zIndex": 10
+        }
+      ],
+      "name": "Star Schema - Vendas",
+      "zoomValue": 85,
+      "pinKeyFieldsToTop": true,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Star Schema - Vendas",
+  "defaultDiagram": "Star Schema - Vendas"
+}

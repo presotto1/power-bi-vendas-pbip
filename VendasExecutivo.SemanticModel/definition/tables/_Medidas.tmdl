@@ -1,0 +1,1177 @@
+/// Tabela dedicada de medidas DAX organizadas em pastas temáticas executivas
+table _Medidas
+	lineageTag: 032b660a-a211-5b11-9dee-aca59c95d654
+
+	/// Faturamento total realizado nas vendas (soma de Valor Total da fato, já líquido de descontos comerciais).
+	measure Receita =
+			-- Soma direta do valor faturado na tabela fato
+			SUM ( 'fVendas'[Valor Total] )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: 2eeccb57-cd6c-5a41-af2d-3da11d2032de
+
+	/// Total de unidades físicas comercializadas.
+	measure Quantidade =
+			-- Total de unidades vendidas
+			SUM ( 'fVendas'[Quantidade] )
+		formatString: #,0
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: ab4bafa2-815d-5cba-abfa-80f503d8e5f0
+
+	/// Contagem distinta de ID_Pedido na fato (99.942 pedidos únicos em 100.000 itens).
+	measure 'Nº de Pedidos' =
+			-- Contagem distinta da chave ID_Pedido
+			DISTINCTCOUNT ( 'fVendas'[ID_Pedido] )
+		formatString: #,0
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: 464bbc7a-59eb-594c-a2e5-a4fb13b839f3
+
+	/// Quantidade total de linhas/itens transacionados na fato (100.000 linhas).
+	measure 'Nº de Itens' = COUNTROWS ( 'fVendas' )
+		formatString: #,0
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: 59e88549-2fd0-5c6b-bb60-219c286cfd47
+
+	/// Valor médio faturado por pedido único (Receita / Nº de Pedidos).
+	measure 'Ticket Médio' =
+			VAR _Receita = [Receita]
+			VAR _Pedidos = [Nº de Pedidos]
+			RETURN
+			    DIVIDE ( _Receita, _Pedidos )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: 58e556fa-d4be-57b6-a1ca-945b531fc371
+
+	/// Preço médio efetivamente praticado por unidade vendida (Receita / Quantidade).
+	measure 'Preço Médio por Unidade' =
+			VAR _Receita = [Receita]
+			VAR _Qtd = [Quantidade]
+			RETURN
+			    DIVIDE ( _Receita, _Qtd )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: 9b1ac396-0eb7-5485-ae1a-287f25775a18
+
+	/// Receita potencial a preço cheio de catálogo (dProduto[Preço de Tabela]) antes de descontos.
+	measure 'Receita de Tabela' =
+			SUMX (
+			    'dProduto',
+			    CALCULATE ( SUM ( 'fVendas'[Quantidade] ) ) * 'dProduto'[Preço de Tabela]
+			)
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: 2a53fd9b-7386-5642-a7f9-82e3c8f76c1b
+
+	/// Montante total de descontos concedidos em relação ao preço de tabela.
+	measure 'Desconto Concedido' =
+			VAR _Tabela = [Receita de Tabela]
+			VAR _Realizado = [Receita]
+			RETURN
+			    IF ( NOT ISBLANK ( _Realizado ), _Tabela - _Realizado )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: 9337232c-abd7-51b2-9c35-b9b27acf376e
+
+	/// Percentual médio de desconto aplicado sobre o preço de tabela.
+	measure '% Desconto Médio' = DIVIDE ( [Desconto Concedido], [Receita de Tabela] )
+		formatString: 0.0%
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: d4c90202-6fa8-5709-bb5a-26ef9788e1ce
+
+	/// Custo total das mercadorias vendidas calculado sobre dProduto[Custo Unitário] (na base de origem equivale a 9%–20% do preço de catálogo).
+	measure Custo =
+			SUMX (
+			    'dProduto',
+			    CALCULATE ( SUM ( 'fVendas'[Quantidade] ) ) * 'dProduto'[Custo Unitário]
+			)
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: 092baca4-9ea9-53ad-b5f2-a867ae388da3
+
+	/// Total de tributos sobre vendas calculado sobre dProduto[Tributo Unitário] (8%–15% do preço de catálogo).
+	measure Tributos =
+			SUMX (
+			    'dProduto',
+			    CALCULATE ( SUM ( 'fVendas'[Quantidade] ) ) * 'dProduto'[Tributo Unitário]
+			)
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: 0e9a34e5-3364-55f5-a0bd-d35729c49c97
+
+	/// Receita faturada deduzida dos tributos sobre vendas.
+	measure 'Receita Líquida' =
+			VAR _Receita = [Receita]
+			VAR _Tributos = [Tributos]
+			RETURN
+			    IF ( NOT ISBLANK ( _Receita ), _Receita - _Tributos )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: fba1f0ca-bfe5-529f-9f6a-7e42f33459d5
+
+	/// Margem bruta em reais (Receita faturada menos Custo de Produto.xlsx).
+	measure 'Margem (R$)' =
+			VAR _Receita = [Receita]
+			VAR _Custo = [Custo]
+			RETURN
+			    IF ( NOT ISBLANK ( _Receita ), _Receita - _Custo )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: 023e01d2-6921-5cf9-8366-80a825ea15f0
+
+	/// Margem bruta percentual (Margem R$ / Receita). Nota: ~84,9% reflete fielmente dProduto[Custo Unitário] da origem (9%–20% do preço).
+	measure 'Margem (%)' = DIVIDE ( [Margem (R$)], [Receita] )
+		formatString: 0.0%
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: 8e64c519-175f-5fa7-9dc7-6a6b73fb1a91
+
+	/// Resultado líquido operacional após dedução de Custo e Tributos (Receita - Custo - Tributos).
+	measure 'Margem Líquida (R$)' =
+			VAR _Receita = [Receita]
+			VAR _Custo = [Custo]
+			VAR _Tributos = [Tributos]
+			RETURN
+			    IF ( NOT ISBLANK ( _Receita ), _Receita - _Custo - _Tributos )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: f52fc594-5b81-5cc4-b077-a00901318794
+
+	/// Percentual de margem líquida após Custo e Tributos (~72,5% na base histórica).
+	measure 'Margem Líquida (%)' = DIVIDE ( [Margem Líquida (R$)], [Receita] )
+		formatString: 0.0%
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: 548b1623-419c-5746-aaff-8cef1f673ac3
+
+	/// Quantidade distinta de clientes compradores no período filtrado.
+	measure 'Clientes Ativos' = DISTINCTCOUNT ( 'fVendas'[ID_Cliente] )
+		formatString: #,0
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: d72dce5d-fb8c-57ce-ac84-f1c569ec2866
+
+	/// Lead time médio em dias corridos entre a Data da Venda e a Data da Entrega.
+	measure 'Prazo Médio de Entrega (Dias)' =
+			AVERAGEX (
+			    'fVendas',
+			    DATEDIFF ( 'fVendas'[Data da Venda], 'fVendas'[Data da Entrega], DAY )
+			)
+		formatString: 0.0
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: d83d3ec8-7c6e-5ae6-acf0-382cc90bc4f0
+
+	/// Receita alocada pela data efetiva de entrega via USERELATIONSHIP.
+	measure 'Receita (Data de Entrega)' =
+			CALCULATE (
+			    [Receita],
+			    USERELATIONSHIP ( 'fVendas'[Data da Entrega], 'dCalendario'[Data] )
+			)
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '01. Base & Rentabilidade'
+		lineageTag: e03d51fc-4e20-5d4b-a91c-b11b155fe92c
+
+	/// Receita no mesmo período do ano anterior (SAMEPERIODLASTYEAR).
+	measure 'Receita Ano Anterior' =
+			IF (
+			    HASONEVALUE ( 'dCalendario'[Ano] ),
+			    CALCULATE (
+			        [Receita],
+			        SAMEPERIODLASTYEAR ( 'dCalendario'[Data] )
+			    )
+			)
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 1da18cb9-d589-5402-9dbd-f7f881cba98f
+
+	/// Variação absoluta em reais da Receita frente ao ano anterior (garante aditividade exata entre categorias/produtos quando há base global LY).
+	measure 'Var. YoY (R$)' =
+			VAR _BaseGlobalLY =
+			    CALCULATE (
+			        [Receita Ano Anterior],
+			        ALLSELECTED ( 'dProduto' ),
+			        ALLSELECTED ( 'dLocalidade' ),
+			        ALLSELECTED ( 'dCanal' ),
+			        ALLSELECTED ( 'dCliente' )
+			    )
+			VAR _Atual = [Receita]
+			VAR _Anterior = [Receita Ano Anterior]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _BaseGlobalLY ) && ( NOT ISBLANK ( _Atual ) || NOT ISBLANK ( _Anterior ) ),
+			        COALESCE ( _Atual, 0 ) - COALESCE ( _Anterior, 0 )
+			    )
+		formatString: +"R$"\ #,0;-"R$"\ #,0;"R$"\ 0
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: abbb24c9-1e6d-5fd4-a2a0-590ee2d0bcf2
+
+	/// Variação percentual da Receita contra o ano anterior (2 casas decimais, fechando exatamente com o total de Contrib. YoY p.p.).
+	measure 'Var. YoY (%)' =
+			VAR _Variacao = [Var. YoY (R$)]
+			VAR _Anterior = [Receita Ano Anterior]
+			RETURN
+			    DIVIDE ( _Variacao, _Anterior )
+		formatString: """▲ ""0.00%;""▼ ""0.00%;0.00%"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: a653be09-8166-5d73-ab27-54b8ac616e52
+
+	/// Quantidade vendida no mesmo período do ano anterior.
+	measure 'Quantidade Ano Anterior' =
+			IF (
+			    HASONEVALUE ( 'dCalendario'[Ano] ),
+			    CALCULATE (
+			        [Quantidade],
+			        SAMEPERIODLASTYEAR ( 'dCalendario'[Data] )
+			    )
+			)
+		formatString: #,0
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 2980ba06-a163-538e-9fac-d41c95d8107b
+
+	/// Variação percentual YoY na Quantidade vendida.
+	measure 'Var. Qtd YoY (%)' =
+			VAR _Atual = [Quantidade]
+			VAR _Anterior = [Quantidade Ano Anterior]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Atual ) && NOT ISBLANK ( _Anterior ),
+			        DIVIDE ( _Atual - _Anterior, _Anterior )
+			    )
+		formatString: """▲ ""0.00%;""▼ ""0.00%;0.00%"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 22114ddd-08fc-5df2-a277-fc853f1d8af6
+
+	/// Número de pedidos únicos no mesmo período do ano anterior.
+	measure 'Pedidos Ano Anterior' =
+			IF (
+			    HASONEVALUE ( 'dCalendario'[Ano] ),
+			    CALCULATE (
+			        [Nº de Pedidos],
+			        SAMEPERIODLASTYEAR ( 'dCalendario'[Data] )
+			    )
+			)
+		formatString: #,0
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: d0dab2f4-cc28-56ae-b011-2bc3afdcdd66
+
+	/// Variação percentual YoY no Número de Pedidos.
+	measure 'Var. Pedidos YoY (%)' =
+			VAR _Atual = [Nº de Pedidos]
+			VAR _Anterior = [Pedidos Ano Anterior]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Atual ) && NOT ISBLANK ( _Anterior ),
+			        DIVIDE ( _Atual - _Anterior, _Anterior )
+			    )
+		formatString: """▲ ""0.00%;""▼ ""0.00%;0.00%"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: a400ed32-fbbd-5e64-9bee-4f333d004c95
+
+	/// Ticket médio registrado no mesmo período do ano anterior.
+	measure 'Ticket Médio Ano Anterior' =
+			IF (
+			    HASONEVALUE ( 'dCalendario'[Ano] ),
+			    CALCULATE (
+			        [Ticket Médio],
+			        SAMEPERIODLASTYEAR ( 'dCalendario'[Data] )
+			    )
+			)
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 4fe3666d-2d77-56c2-ac0c-96166d9071f9
+
+	/// Variação percentual YoY do Ticket Médio.
+	measure 'Var. Ticket YoY (%)' =
+			VAR _Atual = [Ticket Médio]
+			VAR _Anterior = [Ticket Médio Ano Anterior]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Atual ) && NOT ISBLANK ( _Anterior ),
+			        DIVIDE ( _Atual - _Anterior, _Anterior )
+			    )
+		formatString: """▲ ""0.00%;""▼ ""0.00%;0.00%"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 2c5af28c-c517-51dc-a9f0-c3519aa667d4
+
+	/// Margem bruta em reais no mesmo período do ano anterior.
+	measure 'Margem Ano Anterior (R$)' =
+			IF (
+			    HASONEVALUE ( 'dCalendario'[Ano] ),
+			    CALCULATE (
+			        [Margem (R$)],
+			        SAMEPERIODLASTYEAR ( 'dCalendario'[Data] )
+			    )
+			)
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 32096fa3-a353-5a09-a856-ce86318c0f5f
+
+	/// Variação percentual YoY da Margem Bruta em reais.
+	measure 'Var. Margem YoY (%)' =
+			VAR _Atual = [Margem (R$)]
+			VAR _Anterior = [Margem Ano Anterior (R$)]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Atual ) && NOT ISBLANK ( _Anterior ),
+			        DIVIDE ( _Atual - _Anterior, _Anterior )
+			    )
+		formatString: """▲ ""0.00%;""▼ ""0.00%;0.00%"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: cc17588a-fa69-54ef-8767-593e47735790
+
+	/// Percentual de margem bruta no mesmo período do ano anterior.
+	measure 'Margem (%) Ano Anterior' =
+			IF (
+			    HASONEVALUE ( 'dCalendario'[Ano] ),
+			    CALCULATE (
+			        [Margem (%)],
+			        SAMEPERIODLASTYEAR ( 'dCalendario'[Data] )
+			    )
+			)
+		formatString: 0.0%
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 24e37520-ee6e-59e9-8181-a907c1eaebb0
+
+	/// Variação em pontos percentuais (p.p.) da Margem % frente ao ano anterior.
+	measure 'Var. Margem (p.p.)' =
+			VAR _Atual = [Margem (%)]
+			VAR _Anterior = [Margem (%) Ano Anterior]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Atual ) && NOT ISBLANK ( _Anterior ),
+			        ( _Atual - _Anterior ) * 100
+			    )
+		formatString: """▲ ""0.00"" p.p."";""▼ ""0.00"" p.p."";0.00"" p.p."""
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 2b3e64c9-82ce-5062-9f8d-01212c2665d1
+
+	/// Receita acumulada no ano até a data limite do contexto (Year-To-Date).
+	measure 'Receita YTD' =
+			IF (
+			    HASONEVALUE ( 'dCalendario'[Ano] ),
+			    TOTALYTD ( [Receita], 'dCalendario'[Data] )
+			)
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 66c3fd4e-2c93-5afe-bda3-3234341c3796
+
+	/// Receita acumulada no ano anterior até o mesmo corte de data (YTD LY).
+	measure 'Receita YTD Ano Anterior' =
+			IF (
+			    HASONEVALUE ( 'dCalendario'[Ano] ),
+			    CALCULATE (
+			        [Receita YTD],
+			        SAMEPERIODLASTYEAR ( 'dCalendario'[Data] )
+			    )
+			)
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 12001f13-8349-5c51-9a44-f8fe2d7ce000
+
+	/// Variação percentual acumulada no ano (YTD vs YTD Ano Anterior).
+	measure 'Var. YTD (%)' =
+			VAR _YTD = [Receita YTD]
+			VAR _YTDLY = [Receita YTD Ano Anterior]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _YTD ) && NOT ISBLANK ( _YTDLY ),
+			        DIVIDE ( _YTD - _YTDLY, _YTDLY )
+			    )
+		formatString: """▲ ""0.00%;""▼ ""0.00%;0.00%"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: e11908e1-d940-5391-9b39-dbd77a77a7f4
+
+	/// Receita acumulada dentro do mês corrente do contexto (Month-To-Date).
+	measure 'Receita MTD' = TOTALMTD ( [Receita], 'dCalendario'[Data] )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: e38fa2e3-d57d-5556-914f-d6de22c04e5d
+
+	/// Receita registrada no mês imediatamente anterior (PREVIOUSMONTH).
+	measure 'Receita Mês Anterior' =
+			CALCULATE (
+			    [Receita],
+			    PREVIOUSMONTH ( 'dCalendario'[Data] )
+			)
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 8fa315ca-bbeb-55b4-8cbc-ea3681638a40
+
+	/// Variação percentual mês contra mês imediatamente anterior (Month-over-Month).
+	measure 'Var. MoM (%)' =
+			VAR _Atual = [Receita]
+			VAR _MesAnt = [Receita Mês Anterior]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Atual ) && NOT ISBLANK ( _MesAnt ),
+			        DIVIDE ( _Atual - _MesAnt, _MesAnt )
+			    )
+		formatString: """▲ ""0.00%;""▼ ""0.00%;0.00%"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 6f0d0bab-4a20-5fea-9553-8878b13acb00
+
+	/// Média móvel mensal da Receita nos últimos 3 meses encerrados no período atual.
+	measure 'Média Móvel 3M' =
+			VAR _UltimaData = MAX ( 'dCalendario'[Data] )
+			VAR _Janela3M =
+			    DATESINPERIOD ( 'dCalendario'[Data], _UltimaData, -3, MONTH )
+			VAR _Resultado =
+			    CALCULATE (
+			        AVERAGEX ( VALUES ( 'dCalendario'[Ano Mês Num] ), [Receita] ),
+			        _Janela3M
+			    )
+			RETURN
+			    IF ( NOT ISBLANK ( [Receita] ), _Resultado )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 3e21c987-997a-5880-be8b-2a6545caa03f
+
+	/// Média móvel mensal da Receita nos últimos 12 meses encerrados no período atual.
+	measure 'Média Móvel 12M' =
+			VAR _UltimaData = MAX ( 'dCalendario'[Data] )
+			VAR _Janela12M =
+			    DATESINPERIOD ( 'dCalendario'[Data], _UltimaData, -12, MONTH )
+			VAR _Resultado =
+			    CALCULATE (
+			        AVERAGEX ( VALUES ( 'dCalendario'[Ano Mês Num] ), [Receita] ),
+			        _Janela12M
+			    )
+			RETURN
+			    IF ( NOT ISBLANK ( [Receita] ), _Resultado )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '02. Inteligência de Tempo'
+		lineageTag: 7fbfb521-2283-5f61-b47d-b87e894f9b0b
+
+	/// Participação percentual da Receita sobre o total geral filtrado (ALLSELECTED).
+	measure '% do Total' =
+			VAR _ReceitaAtual = [Receita]
+			VAR _ReceitaTotal =
+			    CALCULATE (
+			        [Receita],
+			        ALLSELECTED ( 'dProduto' ),
+			        ALLSELECTED ( 'dLocalidade' ),
+			        ALLSELECTED ( 'dCanal' ),
+			        ALLSELECTED ( 'dCliente' )
+			    )
+			RETURN
+			    DIVIDE ( _ReceitaAtual, _ReceitaTotal )
+		formatString: 0.0%
+		displayFolder: '03. Participação & Ranking'
+		lineageTag: ea6963b3-39c7-5ec2-a9a5-2cdce532cc7d
+
+	/// Participação percentual da Categoria/Produto dentro do total vendido no Estado atual.
+	measure '% da Categoria no Estado' =
+			VAR _ReceitaAtual = [Receita]
+			VAR _TotalEstado =
+			    CALCULATE (
+			        [Receita],
+			        ALLSELECTED ( 'dProduto' )
+			    )
+			RETURN
+			    DIVIDE ( _ReceitaAtual, _TotalEstado )
+		formatString: 0.0%
+		displayFolder: '03. Participação & Ranking'
+		lineageTag: 0568ddee-62e8-56e2-857a-df5af78f17a1
+
+	/// Participação percentual do Estado sobre o faturamento nacional filtrado.
+	measure '% do Estado no Total' =
+			VAR _ReceitaEstado = [Receita]
+			VAR _TotalNacional =
+			    CALCULATE (
+			        [Receita],
+			        ALLSELECTED ( 'dLocalidade' )
+			    )
+			RETURN
+			    DIVIDE ( _ReceitaEstado, _TotalNacional )
+		formatString: 0.0%
+		displayFolder: '03. Participação & Ranking'
+		lineageTag: 1779cb2b-562b-5c25-907e-5c408747fca2
+
+	/// Posição da Categoria por Receita dentro do Estado/UF atual via RANKX + ALLSELECTED (imune à presença de Subcategoria/Produto na mesma linha).
+	measure 'Ranking Categoria no Estado' =
+			IF (
+			    ISINSCOPE ( 'dProduto'[Categoria] ) && NOT ISBLANK ( [Receita] ),
+			    VAR _CatAtual = SELECTEDVALUE ( 'dProduto'[Categoria] )
+			    VAR _RecCatAtual =
+			        CALCULATE (
+			            [Receita],
+			            ALLSELECTED ( 'dProduto' ),
+			            'dProduto'[Categoria] = _CatAtual
+			        )
+			    VAR _TabCategorias =
+			        FILTER (
+			            CALCULATETABLE (
+			                ADDCOLUMNS (
+			                    VALUES ( 'dProduto'[Categoria] ),
+			                    "@RecCat", [Receita]
+			                ),
+			                ALLSELECTED ( 'dProduto' )
+			            ),
+			            [@RecCat] > 0
+			        )
+			    RETURN
+			        RANKX ( _TabCategorias, [@RecCat], _RecCatAtual, DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: '03. Participação & Ranking'
+		lineageTag: c383808c-1b0a-5293-8940-b2367a7a8fe5
+
+	/// Posição do Estado (UF) no ranking nacional de Receita dentro dos filtros selecionados.
+	measure 'Ranking Estado' =
+			IF (
+			    ( ISINSCOPE ( 'dLocalidade'[Estado] ) || ISINSCOPE ( 'dLocalidade'[UF] ) || ISINSCOPE ( 'dLocalidade'[Estado - UF] ) )
+			        && NOT ISBLANK ( [Receita] ),
+			    VAR _UFAtual = SELECTEDVALUE ( 'dLocalidade'[UF] )
+			    VAR _RecUFAtual =
+			        CALCULATE (
+			            [Receita],
+			            ALLSELECTED ( 'dLocalidade' ),
+			            'dLocalidade'[UF] = _UFAtual
+			        )
+			    VAR _TabUFs =
+			        FILTER (
+			            CALCULATETABLE (
+			                ADDCOLUMNS (
+			                    VALUES ( 'dLocalidade'[UF] ),
+			                    "@RecUF", [Receita]
+			                ),
+			                ALLSELECTED ( 'dLocalidade' )
+			            ),
+			            [@RecUF] > 0
+			        )
+			    RETURN
+			        RANKX ( _TabUFs, [@RecUF], _RecUFAtual, DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: '03. Participação & Ranking'
+		lineageTag: 02003848-dad1-586b-be44-4f4bece5e19e
+
+	/// Posição do Produto por Receita dentro de sua Categoria no Estado/período selecionado (ALLSELECTED na categoria atual, imune a Subcategoria na linha).
+	measure 'Ranking Produto na Categoria' =
+			IF (
+			    ISINSCOPE ( 'dProduto'[Produto] ) && NOT ISBLANK ( [Receita] ),
+			    VAR _CatAtual = SELECTEDVALUE ( 'dProduto'[Categoria] )
+			    VAR _RecProdAtual = [Receita]
+			    VAR _TabProdCategoria =
+			        FILTER (
+			            CALCULATETABLE (
+			                ADDCOLUMNS (
+			                    VALUES ( 'dProduto'[Produto] ),
+			                    "@RecProd", [Receita]
+			                ),
+			                ALLSELECTED ( 'dProduto' ),
+			                'dProduto'[Categoria] = _CatAtual
+			            ),
+			            [@RecProd] > 0
+			        )
+			    RETURN
+			        RANKX ( _TabProdCategoria, [@RecProd], _RecProdAtual, DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: '03. Participação & Ranking'
+		lineageTag: dea62128-6cb7-5be1-b27a-e38cf0269033
+
+	/// Posição geral do Produto por Receita em todo o contexto selecionado (UF/Categoria/Período) via RANKX + ALLSELECTED.
+	measure 'Ranking Geral Produto' =
+			IF (
+			    ISINSCOPE ( 'dProduto'[Produto] ) && NOT ISBLANK ( [Receita] ),
+			    VAR _RecProdAtual = [Receita]
+			    VAR _TabProdutos =
+			        FILTER (
+			            CALCULATETABLE (
+			                ADDCOLUMNS (
+			                    VALUES ( 'dProduto'[Produto] ),
+			                    "@RecProd", [Receita]
+			                ),
+			                ALLSELECTED ( 'dProduto' )
+			            ),
+			            [@RecProd] > 0
+			        )
+			    RETURN
+			        RANKX ( _TabProdutos, [@RecProd], _RecProdAtual, DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: '03. Participação & Ranking'
+		lineageTag: 962a5391-0de1-5fe8-ad02-b5b4ef9cf1db
+
+	/// Receita dos N maiores produtos selecionados via TOPN + KEEPFILTERS sobre ALLSELECTED (o Total fecha exatamente com a soma dos N itens).
+	measure 'Receita Top N Produtos' =
+			VAR _N = [Top N Selecionado]
+			VAR _Base =
+			    FILTER (
+			        CALCULATETABLE (
+			            ADDCOLUMNS (
+			                VALUES ( 'dProduto'[Produto] ),
+			                "@Rec", [Receita]
+			            ),
+			            ALLSELECTED ( 'dProduto' )
+			        ),
+			        [@Rec] > 0
+			    )
+			VAR _TopProdutos =
+			    SUMMARIZE (
+			        TOPN ( _N, _Base, [@Rec], DESC, 'dProduto'[Produto], ASC ),
+			        'dProduto'[Produto]
+			    )
+			RETURN
+			    CALCULATE ( [Receita], KEEPFILTERS ( _TopProdutos ) )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '03. Participação & Ranking'
+		lineageTag: 4cb7ee8c-1006-54c0-bfaf-6e2a6f206305
+
+	/// Receita dos N produtos ativos de MENOR faturamento via TOPN(..., ASC) + KEEPFILTERS (disjunto do Top N; o Total fecha com os N menores itens).
+	measure 'Receita Bottom N Produtos' =
+			VAR _N = [Top N Selecionado]
+			VAR _Base =
+			    FILTER (
+			        CALCULATETABLE (
+			            ADDCOLUMNS (
+			                VALUES ( 'dProduto'[Produto] ),
+			                "@Rec", [Receita]
+			            ),
+			            ALLSELECTED ( 'dProduto' )
+			        ),
+			        [@Rec] > 0
+			    )
+			VAR _BottomProdutos =
+			    SUMMARIZE (
+			        TOPN ( _N, _Base, [@Rec], ASC, 'dProduto'[Produto], ASC ),
+			        'dProduto'[Produto]
+			    )
+			RETURN
+			    CALCULATE ( [Receita], KEEPFILTERS ( _BottomProdutos ) )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '03. Participação & Ranking'
+		lineageTag: f01a1f91-73b3-5cd4-b63c-cba6c75c50c2
+
+	/// Flag 1/0 baseada em TOPN estrito para filtrar tabelas aos exatos N maiores produtos.
+	measure 'Filtro Top N Produto' = IF ( NOT ISBLANK ( [Receita Top N Produtos] ), 1, 0 )
+		formatString: 0
+		displayFolder: '03. Participação & Ranking'
+		lineageTag: f97545d5-2d6d-517c-ab24-3139c54fc78c
+
+	/// Soma acumulada estritamente monotônica da Receita ordenada DESC calculada via RANKX/ALLSELECTED + SUMX(TOPN).
+	measure 'Receita Acumulada ABC' =
+			VAR _ReceitaAtual = [Receita]
+			VAR _ProdutoAtual = SELECTEDVALUE ( 'dProduto'[Produto] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _ReceitaAtual ) && _ReceitaAtual > 0,
+			        IF (
+			            ISINSCOPE ( 'dProduto'[Produto] ),
+			            VAR _Base =
+			                FILTER (
+			                    CALCULATETABLE (
+			                        ADDCOLUMNS (
+			                            VALUES ( 'dProduto'[Produto] ),
+			                            "@Rec", [Receita]
+			                        ),
+			                        ALLSELECTED ( 'dProduto' )
+			                    ),
+			                    [@Rec] > 0
+			                )
+			            VAR _Posicao =
+			                RANKX ( _Base, [@Rec], _ReceitaAtual, DESC, SKIP )
+			                    + COUNTROWS (
+			                        FILTER (
+			                            _Base,
+			                            [@Rec] = _ReceitaAtual && 'dProduto'[Produto] < _ProdutoAtual
+			                        )
+			                    )
+			            RETURN
+			                SUMX (
+			                    TOPN ( _Posicao, _Base, [@Rec], DESC, 'dProduto'[Produto], ASC ),
+			                    [@Rec]
+			                ),
+			            _ReceitaAtual
+			        )
+			    )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: c6c8c196-bcd4-58b7-b9b7-ef97aeb1fe29
+
+	/// Percentual acumulado monotônico crescente (0% → 100%) por produto ordenado por Receita DESC via RANKX/ALLSELECTED + SUMX(TOPN).
+	measure '% Acumulado ABC' =
+			VAR _ReceitaAtual = [Receita]
+			VAR _ProdutoAtual = SELECTEDVALUE ( 'dProduto'[Produto] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _ReceitaAtual ) && _ReceitaAtual > 0,
+			        IF (
+			            ISINSCOPE ( 'dProduto'[Produto] ),
+			            VAR _Base =
+			                FILTER (
+			                    CALCULATETABLE (
+			                        ADDCOLUMNS (
+			                            VALUES ( 'dProduto'[Produto] ),
+			                            "@Rec", [Receita]
+			                        ),
+			                        ALLSELECTED ( 'dProduto' )
+			                    ),
+			                    [@Rec] > 0
+			                )
+			            VAR _TotalGeral = SUMX ( _Base, [@Rec] )
+			            VAR _Posicao =
+			                RANKX ( _Base, [@Rec], _ReceitaAtual, DESC, SKIP )
+			                    + COUNTROWS (
+			                        FILTER (
+			                            _Base,
+			                            [@Rec] = _ReceitaAtual && 'dProduto'[Produto] < _ProdutoAtual
+			                        )
+			                    )
+			            VAR _Acumulado =
+			                SUMX (
+			                    TOPN ( _Posicao, _Base, [@Rec], DESC, 'dProduto'[Produto], ASC ),
+			                    [@Rec]
+			                )
+			            RETURN
+			                DIVIDE ( _Acumulado, _TotalGeral ),
+			            1
+			        )
+			    )
+		formatString: 0.0%
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: 82399b22-e375-504d-9c76-2b578a982291
+
+	/// Classificação de Pareto: Classe A (≤ 80%), Classe B (≤ 95%) e Classe C (> 95%).
+	measure 'Classe ABC Produto' =
+			IF (
+			    ISINSCOPE ( 'dProduto'[Produto] ),
+			    VAR _PctAcum = [% Acumulado ABC]
+			    RETURN
+			        IF (
+			            NOT ISBLANK ( _PctAcum ),
+			            SWITCH (
+			                TRUE (),
+			                _PctAcum <= 0.80, "A",
+			                _PctAcum <= 0.95, "B",
+			                "C"
+			            )
+			        )
+			)
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: 7dac1a07-80ed-53e7-9bd3-cbc41bc2f130
+
+	/// Percentual acumulado monotônico crescente (0% → 100%) entre Categorias ordenado por Receita DESC.
+	measure '% Acumulado ABC Categoria' =
+			VAR _ReceitaAtual = [Receita]
+			VAR _CatAtual = SELECTEDVALUE ( 'dProduto'[Categoria] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _ReceitaAtual ) && _ReceitaAtual > 0,
+			        IF (
+			            ISINSCOPE ( 'dProduto'[Categoria] ),
+			            VAR _Base =
+			                FILTER (
+			                    CALCULATETABLE (
+			                        ADDCOLUMNS (
+			                            VALUES ( 'dProduto'[Categoria] ),
+			                            "@Rec", [Receita]
+			                        ),
+			                        ALLSELECTED ( 'dProduto' )
+			                    ),
+			                    [@Rec] > 0
+			                )
+			            VAR _Total = SUMX ( _Base, [@Rec] )
+			            VAR _Posicao =
+			                RANKX ( _Base, [@Rec], _ReceitaAtual, DESC, SKIP )
+			                    + COUNTROWS (
+			                        FILTER (
+			                            _Base,
+			                            [@Rec] = _ReceitaAtual && 'dProduto'[Categoria] < _CatAtual
+			                        )
+			                    )
+			            VAR _Acum =
+			                SUMX (
+			                    TOPN ( _Posicao, _Base, [@Rec], DESC, 'dProduto'[Categoria], ASC ),
+			                    [@Rec]
+			                )
+			            RETURN
+			                DIVIDE ( _Acum, _Total ),
+			            1
+			        )
+			    )
+		formatString: 0.0%
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: 14c84a9f-77b8-50b0-a10c-99db03e8bce2
+
+	/// Contribuição em pontos percentuais: (Receita Atual - Receita LY) / Receita LY Total do período. A soma das linhas fecha 100% com a Var. YoY % geral.
+	measure 'Contribuição p/ Var. YoY (%)' =
+			-- (Receita atual - Receita LY) / Receita LY total do período filtrado
+			VAR _VarItem = [Var. YoY (R$)]
+			VAR _BaseTotalAnoAnterior =
+			    CALCULATE (
+			        [Receita Ano Anterior],
+			        ALLSELECTED ( 'dProduto' ),
+			        ALLSELECTED ( 'dLocalidade' ),
+			        ALLSELECTED ( 'dCanal' ),
+			        ALLSELECTED ( 'dCliente' )
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _VarItem ) && NOT ISBLANK ( _BaseTotalAnoAnterior ),
+			        DIVIDE ( _VarItem, _BaseTotalAnoAnterior ) * 100
+			    )
+		formatString: +0.00" p.p.";-0.00" p.p.";0.00" p.p."
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: 1cf67cca-6d41-5eb4-b505-3434c767bf7e
+
+	/// Quantidade distinta de SKUs com pelo menos uma venda no contexto filtrado.
+	measure 'Nº de Produtos Ativos' = DISTINCTCOUNT ( 'fVendas'[ID_Produto] )
+		formatString: #,0
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: 74d94ae7-a077-54ac-87db-9726e941e3c8
+
+	/// Percentual do catálogo total de produtos (212 SKUs) que teve venda ativa no filtro atual.
+	measure '% Portfólio Ativo' =
+			VAR _Ativos = [Nº de Produtos Ativos]
+			VAR _CatalogoTotal = CALCULATE ( COUNTROWS ( 'dProduto' ), ALL ( 'dProduto' ) )
+			RETURN
+			    DIVIDE ( _Ativos, _CatalogoTotal )
+		formatString: 0.0%
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: f1ef8ac5-61b4-5916-8ee3-9b0759d7fbe8
+
+	/// Retorna o nome da Categoria nº 1 em faturamento no Estado ou contexto atual.
+	measure 'Categoria Líder do Estado' =
+			VAR _TabelaCategorias =
+			    CALCULATETABLE (
+			        ADDCOLUMNS (
+			            VALUES ( 'dProduto'[Categoria] ),
+			            "@ReceitaCat", [Receita]
+			        ),
+			        ALLSELECTED ( 'dProduto' )
+			    )
+			VAR _ComVendas =
+			    FILTER ( _TabelaCategorias, NOT ISBLANK ( [@ReceitaCat] ) && [@ReceitaCat] > 0 )
+			VAR _Top1 =
+			    TOPN ( 1, _ComVendas, [@ReceitaCat], DESC, 'dProduto'[Categoria], ASC )
+			RETURN
+			    CONCATENATEX ( _Top1, 'dProduto'[Categoria], ", " )
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: 9504c116-2619-5c4b-9157-10707501cada
+
+	/// Receita gerada pela Categoria nº 1 do Estado/contexto atual.
+	measure 'Receita Categoria Líder' =
+			VAR _CatLider = [Categoria Líder do Estado]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _CatLider ),
+			        CALCULATE (
+			            [Receita],
+			            ALLSELECTED ( 'dProduto' ),
+			            'dProduto'[Categoria] = _CatLider
+			        )
+			    )
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: 30e16af0-7fa6-55aa-862a-9a3bea11dc81
+
+	/// Participação da Categoria Líder no faturamento total do Estado/contexto atual.
+	measure '% Share Categoria Líder' =
+			DIVIDE (
+			    [Receita Categoria Líder],
+			    CALCULATE ( [Receita], ALLSELECTED ( 'dProduto' ) )
+			)
+		formatString: 0.0%
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: ce030110-2091-5ca2-bde5-c1f26a29bfd4
+
+	/// Identifica a Categoria com maior crescimento nominal em R$ frente ao ano anterior.
+	measure 'Destaque Maior Alta YoY' =
+			VAR _Tab =
+			    ADDCOLUMNS (
+			        VALUES ( 'dProduto'[Categoria] ),
+			        "@Var", [Var. YoY (R$)],
+			        "@VarPct", [Var. YoY (%)]
+			    )
+			VAR _Validos = FILTER ( _Tab, NOT ISBLANK ( [@Var] ) )
+			VAR _Top = TOPN ( 1, _Validos, [@Var], DESC, 'dProduto'[Categoria], ASC )
+			VAR _Nome = MAXX ( _Top, 'dProduto'[Categoria] )
+			VAR _Valor = MAXX ( _Top, [@Var] )
+			VAR _Pct = MAXX ( _Top, [@VarPct] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Nome ),
+			        _Nome & " (" & FORMAT ( _Valor / 1000000, "+R$ #,0.0 Mi;-R$ #,0.0 Mi;R$ 0" ) & " | " & FORMAT ( _Pct, "+0.0%;-0.0%;0.0%" ) & ")",
+			        "Selecione um ano c/ base anterior"
+			    )
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: b0728e53-361e-5867-91bd-4f8247a27402
+
+	/// Identifica a Categoria com maior retração nominal em R$ frente ao ano anterior.
+	measure 'Destaque Maior Queda YoY' =
+			VAR _Tab =
+			    ADDCOLUMNS (
+			        VALUES ( 'dProduto'[Categoria] ),
+			        "@Var", [Var. YoY (R$)],
+			        "@VarPct", [Var. YoY (%)]
+			    )
+			VAR _Validos = FILTER ( _Tab, NOT ISBLANK ( [@Var] ) )
+			VAR _Bottom = TOPN ( 1, _Validos, [@Var], ASC, 'dProduto'[Categoria], ASC )
+			VAR _Nome = MAXX ( _Bottom, 'dProduto'[Categoria] )
+			VAR _Valor = MAXX ( _Bottom, [@Var] )
+			VAR _Pct = MAXX ( _Bottom, [@VarPct] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Nome ),
+			        _Nome & " (" & FORMAT ( _Valor / 1000000, "+R$ #,0.0 Mi;-R$ #,0.0 Mi;R$ 0" ) & " | " & FORMAT ( _Pct, "+0.0%;-0.0%;0.0%" ) & ")",
+			        "Selecione um ano c/ base anterior"
+			    )
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: d98d67b4-57bf-5278-ad31-0a8b8cf84551
+
+	/// Identifica o Estado (UF) com maior evolução nominal em R$ frente ao ano anterior.
+	measure 'Destaque Estado Maior Alta YoY' =
+			VAR _Tab =
+			    ADDCOLUMNS (
+			        VALUES ( 'dLocalidade'[UF] ),
+			        "@Var", [Var. YoY (R$)],
+			        "@VarPct", [Var. YoY (%)]
+			    )
+			VAR _Validos = FILTER ( _Tab, NOT ISBLANK ( [@Var] ) )
+			VAR _Top = TOPN ( 1, _Validos, [@Var], DESC, 'dLocalidade'[UF], ASC )
+			VAR _UF = MAXX ( _Top, 'dLocalidade'[UF] )
+			VAR _Valor = MAXX ( _Top, [@Var] )
+			VAR _Pct = MAXX ( _Top, [@VarPct] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _UF ),
+			        _UF & " (" & FORMAT ( _Valor / 1000000, "+R$ #,0.0 Mi;-R$ #,0.0 Mi;R$ 0" ) & " | " & FORMAT ( _Pct, "+0.0%;-0.0%;0.0%" ) & ")",
+			        "—"
+			    )
+		displayFolder: '04. Análise Avançada & Pareto'
+		lineageTag: 9eaac268-00f8-5fc7-ae5c-28ea7b53bbe4
+
+	/// Retorna código hexadecimal semântico (verde esmeralda p/ alta, vermelho carmim p/ queda, cinza p/ neutro).
+	measure 'Cor Variação YoY' =
+			VAR _Var = [Var. YoY (R$)]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Var ), "#64748B",
+			        _Var > 0, "#0F766E",
+			        _Var < 0, "#DC2626",
+			        "#64748B"
+			    )
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: 86ffdd5b-a7b1-58fc-a732-45b6f5fd4db6
+
+	/// Cor suave de fundo para células de tabelas conforme sinal da variação YoY.
+	measure 'Cor Fundo Variação YoY' =
+			VAR _Var = [Var. YoY (R$)]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Var ), "#F8FAFC",
+			        _Var > 0, "#E6F4F1",
+			        _Var < 0, "#FEE2E2",
+			        "#F8FAFC"
+			    )
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: 3258509c-d422-5083-8449-7cc3c43401a9
+
+	/// Cor condicional para variação mensal MoM.
+	measure 'Cor Variação MoM' =
+			VAR _Var = [Var. MoM (%)]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _Var ), "#64748B",
+			        _Var > 0, "#0F766E",
+			        _Var < 0, "#DC2626",
+			        "#64748B"
+			    )
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: 744b1f32-f0f4-5aa8-b83c-7e4603ffcae0
+
+	/// Cor semântica por classe da Curva ABC (Azul Executivo = A, Teal = B, Cinza = C).
+	measure 'Cor Classe ABC' =
+			SWITCH (
+			    [Classe ABC Produto],
+			    "A", "#0F4C81",
+			    "B", "#0D9488",
+			    "C", "#94A3B8",
+			    "#CBD5E1"
+			)
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: 2d24e61a-dbe9-58fa-a109-5b3c29a314fe
+
+	/// Escala de cor de 5 faixas para o mapa de calor Estado x Categoria baseada em % da Categoria no Estado (ignorando totais).
+	measure 'Cor Mapa Calor Receita' =
+			VAR _Valor = [% da Categoria no Estado]
+			RETURN
+			    IF (
+			        ISINSCOPE ( 'dLocalidade'[UF] ) && ISINSCOPE ( 'dProduto'[Categoria] ) && NOT ISBLANK ( _Valor ),
+			        VAR _TabCelulas =
+			            CALCULATETABLE (
+			                ADDCOLUMNS (
+			                    CROSSJOIN ( VALUES ( 'dLocalidade'[UF] ), VALUES ( 'dProduto'[Categoria] ) ),
+			                    "@Val", [% da Categoria no Estado]
+			                ),
+			                ALLSELECTED ( 'dLocalidade' ),
+			                ALLSELECTED ( 'dProduto' )
+			            )
+			        VAR _Min = MINX ( FILTER ( _TabCelulas, [@Val] > 0 ), [@Val] )
+			        VAR _Max = MAXX ( _TabCelulas, [@Val] )
+			        VAR _Norm = DIVIDE ( _Valor - _Min, _Max - _Min, 0 )
+			        RETURN
+			            SWITCH (
+			                TRUE (),
+			                _Norm >= 0.80, "#0F4C81",
+			                _Norm >= 0.60, "#1D6FA5",
+			                _Norm >= 0.40, "#60A5FA",
+			                _Norm >= 0.20, "#BFDBFE",
+			                "#EFF6FF"
+			            )
+			    )
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: 1949ceee-6ae4-5b25-b7a5-0b158059fdde
+
+	/// Garante contraste legível (branco nas células escuras do mapa de calor e grafite nas claras).
+	measure 'Cor Fonte Mapa Calor' =
+			VAR _CorFundo = [Cor Mapa Calor Receita]
+			RETURN
+			    IF (
+			        _CorFundo IN { "#0F4C81", "#1D6FA5" },
+			        "#FFFFFF",
+			        "#0F172A"
+			    )
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: 148a2a7c-3951-5090-957f-6fc1ee998f6f
+
+	/// Escala azul executiva de 5 tons por Estado (UF) para o Tile Map da Página 1.
+	measure 'Cor Mapa Calor Estado' =
+			VAR _Val = [Receita]
+			RETURN
+			    IF (
+			        ISINSCOPE ( 'dLocalidade'[UF] ) && NOT ISBLANK ( _Val ),
+			        VAR _TabUF =
+			            CALCULATETABLE (
+			                ADDCOLUMNS ( VALUES ( 'dLocalidade'[UF] ), "@V", [Receita] ),
+			                ALLSELECTED ( 'dLocalidade' )
+			            )
+			        VAR _Min = MINX ( FILTER ( _TabUF, [@V] > 0 ), [@V] )
+			        VAR _Max = MAXX ( _TabUF, [@V] )
+			        VAR _Norm = DIVIDE ( _Val - _Min, _Max - _Min, 0 )
+			        RETURN
+			            SWITCH (
+			                TRUE (),
+			                _Norm >= 0.80, "#0F4C81",
+			                _Norm >= 0.60, "#1D6FA5",
+			                _Norm >= 0.40, "#2563EB",
+			                _Norm >= 0.20, "#3B82F6",
+			                "#60A5FA"
+			            ),
+			        "#0F4C81"
+			    )
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: b2336393-7ba2-5d03-92cf-6c8be007157c
+
+	/// Resumo textual dinâmico de todos os filtros de contexto aplicados pelo usuário no relatório.
+	measure 'Subtítulo Filtros Ativos' =
+			VAR _Ano =
+			    IF (
+			        ISFILTERED ( 'dCalendario'[Ano] ),
+			        CONCATENATEX ( VALUES ( 'dCalendario'[Ano] ), 'dCalendario'[Ano], ", ", 'dCalendario'[Ano], ASC ),
+			        "2010–2021"
+			    )
+			VAR _UF =
+			    IF (
+			        ISFILTERED ( 'dLocalidade'[UF] ) || ISFILTERED ( 'dLocalidade'[Estado] ),
+			        IF (
+			            COUNTROWS ( VALUES ( 'dLocalidade'[UF] ) ) <= 4,
+			            CONCATENATEX ( VALUES ( 'dLocalidade'[UF] ), 'dLocalidade'[UF], ", ", 'dLocalidade'[UF], ASC ),
+			            COUNTROWS ( VALUES ( 'dLocalidade'[UF] ) ) & " UFs"
+			        ),
+			        "Brasil (20 UFs)"
+			    )
+			VAR _Cat =
+			    IF (
+			        ISFILTERED ( 'dProduto'[Categoria] ),
+			        IF (
+			            COUNTROWS ( VALUES ( 'dProduto'[Categoria] ) ) <= 3,
+			            CONCATENATEX ( VALUES ( 'dProduto'[Categoria] ), 'dProduto'[Categoria], ", ", 'dProduto'[Categoria], ASC ),
+			            COUNTROWS ( VALUES ( 'dProduto'[Categoria] ) ) & " Categorias"
+			        ),
+			        "Todas Categorias"
+			    )
+			VAR _Canal =
+			    IF (
+			        ISFILTERED ( 'dCanal'[Canal de Venda] ),
+			        CONCATENATEX ( VALUES ( 'dCanal'[Canal de Venda] ), 'dCanal'[Canal de Venda], ", " ),
+			        "Todos Canais"
+			    )
+			RETURN
+			    "Ano: " & _Ano & "  |  UF: " & _UF & "  |  Cat.: " & _Cat & "  |  Canal: " & _Canal
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: 7d2fc354-4565-5b84-8867-7af5382bff4e
+
+	/// Título dinâmico principal da Página 1 adaptando-se ao ano e estado selecionados.
+	measure 'Título Visão Executiva' =
+			VAR _Ano = SELECTEDVALUE ( 'dCalendario'[Ano] )
+			VAR _Estado = SELECTEDVALUE ( 'dLocalidade'[Estado] )
+			VAR _SufixoAno = IF ( NOT ISBLANK ( _Ano ), " — " & _Ano, " — 2010–2021" )
+			VAR _SufixoGeo = IF ( NOT ISBLANK ( _Estado ), " (" & _Estado & ")", "" )
+			RETURN
+			    "Visão Executiva de Vendas" & _SufixoGeo & _SufixoAno
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: cfd6640d-c2c6-5af7-ac92-217b4e4c7d2e
+
+	/// Título dinâmico para a Página 2 destacando o Estado selecionado e sua Categoria Líder.
+	measure 'Título Categorias por Estado' =
+			VAR _Estado = SELECTEDVALUE ( 'dLocalidade'[Estado], "Brasil (Todos os Estados)" )
+			VAR _Lider = [Categoria Líder do Estado]
+			RETURN
+			    "Categorias por Estado — " & _Estado & IF ( NOT ISBLANK ( _Lider ), " • Líder: " & _Lider, "" )
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: bd4d37b7-e3c3-5634-91df-7434a0e382ad
+
+	/// Título dinâmico para a Página 3 informando os anos em comparação.
+	measure 'Título Análise YoY' =
+			VAR _Ano = SELECTEDVALUE ( 'dCalendario'[Ano] )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _Ano ),
+			        "Análise Year-over-Year (YoY): " & _Ano & " vs " & ( _Ano - 1 ),
+			        "Análise Year-over-Year (YoY) — Selecione um Ano"
+			    )
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: d48138a8-e049-53c0-9530-2df0bf189fbc
+
+	/// Título dinâmico para a Página 4 com o Top N selecionado e categoria filtrada.
+	measure 'Título Produtos e ABC' =
+			VAR _N = [Top N Selecionado]
+			VAR _Cat = SELECTEDVALUE ( 'dProduto'[Categoria], "Todas as Categorias" )
+			RETURN
+			    "Produtos, Curva ABC (Pareto) & Top " & _N & " — " & _Cat
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: a4921e40-7fab-5ea1-bb1f-797d9a79cca6
+
+	/// Título dinâmico na página de Drill-Through exibindo o Produto e/ou Estado inspecionado.
+	measure 'Título Drillthrough Detalhe' =
+			VAR _Prod = SELECTEDVALUE ( 'dProduto'[Produto] )
+			VAR _Est = SELECTEDVALUE ( 'dLocalidade'[Estado] )
+			RETURN
+			    "Transações — "
+			        & COALESCE ( _Prod, "Todos os Produtos" )
+			        & " | "
+			        & COALESCE ( _Est, "Todos os Estados" )
+		displayFolder: '05. Formatação Condicional & UX'
+		lineageTag: 030ab505-3239-5c37-8713-101ce702ef12
+
+	column ColunaOculta
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ff0e79a0-a470-5db3-b730-c6cba5559721
+		summarizeBy: none
+		sourceColumn: ColunaOculta
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(type table [ColunaOculta = Int64.Type], {{1}})
+				in
+				    Fonte
+
+	annotation PBI_ResultType = Table

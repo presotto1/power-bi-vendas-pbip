@@ -1,0 +1,275 @@
+/// Dimensão Calendário completa cobrindo todo o período da fato, marcada como Tabela de Datas
+table dCalendario
+	dataCategory: Time
+	lineageTag: cd5bab92-9238-5036-b471-ff7f0ac5e1ae
+
+	column Data
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 0c6a6c3e-83a6-5425-9bb3-944d205f14ed
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 5fdbc8b8-34d8-5401-9755-0f2a1869444f
+		summarizeBy: none
+		sourceColumn: Ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semestre
+		dataType: string
+		lineageTag: 93d35198-5081-5f58-87f9-5ba5a017df1b
+		summarizeBy: none
+		sourceColumn: Semestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Trimestre Num'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 427d3618-eb23-5b48-95c3-f7ceeb80ba98
+		summarizeBy: none
+		sourceColumn: Trimestre Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		dataType: string
+		lineageTag: 0c8a2200-82fe-5c42-bd60-17d227437d94
+		summarizeBy: none
+		sourceColumn: Trimestre
+		sortByColumn: 'Trimestre Num'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ano Trimestre Num'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cf8ed961-b4a2-5aa4-8e22-d24b37ddc839
+		summarizeBy: none
+		sourceColumn: Ano Trimestre Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ano-Trimestre'
+		dataType: string
+		lineageTag: 441f122f-d9c9-5ef8-b0a0-29080a8970f8
+		summarizeBy: none
+		sourceColumn: Ano-Trimestre
+		sortByColumn: 'Ano Trimestre Num'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mês Num'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7a2dad16-f88b-5161-be2d-d6d6aff73bd4
+		summarizeBy: none
+		sourceColumn: Mês Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Nome do Mês'
+		dataType: string
+		lineageTag: ac447f5f-d9f6-5f8c-a8ed-16774038df97
+		summarizeBy: none
+		sourceColumn: Nome do Mês
+		sortByColumn: 'Mês Num'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mês Abrev'
+		dataType: string
+		lineageTag: 9738367b-8ca3-5277-87d6-85aae9aec78a
+		summarizeBy: none
+		sourceColumn: Mês Abrev
+		sortByColumn: 'Mês Num'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ano Mês Num'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 12617f67-05a3-5725-8461-fc3330bd1878
+		summarizeBy: none
+		sourceColumn: Ano Mês Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ano-Mês'
+		dataType: string
+		lineageTag: 2a653e57-f766-5a5a-8eab-a647f5a1335a
+		summarizeBy: none
+		sourceColumn: Ano-Mês
+		sortByColumn: 'Ano Mês Num'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Semana do Ano'
+		dataType: int64
+		formatString: 0
+		lineageTag: 385037f6-f9d7-5ead-b5ff-33f0c4d9c592
+		summarizeBy: none
+		sourceColumn: Semana do Ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column Dia
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e86dadd-5414-5517-b359-c5abd02a0ff3
+		summarizeBy: none
+		sourceColumn: Dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dia da Semana Num'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d17ff61f-4ccf-5a63-ab45-3fa3791ae3a6
+		summarizeBy: none
+		sourceColumn: Dia da Semana Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dia da Semana'
+		dataType: string
+		lineageTag: b0b81425-84f0-561e-9f35-e2d970375ef2
+		summarizeBy: none
+		sourceColumn: Dia da Semana
+		sortByColumn: 'Dia da Semana Num'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tipo de Dia'
+		dataType: string
+		lineageTag: 511d4cd4-acde-5755-ac94-f53d2bc77053
+		summarizeBy: none
+		sourceColumn: Tipo de Dia
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'É Último Ano'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1efed924-3e04-5925-9649-ee4cbcb1dcd5
+		summarizeBy: none
+		sourceColumn: É Último Ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'É Penúltimo Ano'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6d090d4d-574e-5cae-8ea2-d911360355d8
+		summarizeBy: none
+		sourceColumn: É Penúltimo Ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'É Último Mês'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 77c61468-4790-5e50-8843-03f50fa9d1c0
+		summarizeBy: none
+		sourceColumn: É Último Mês
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'É YTD'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4c4bf7a7-b0c2-55f0-8045-018ffc593cc5
+		summarizeBy: none
+		sourceColumn: É YTD
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Período Relativo'
+		dataType: string
+		lineageTag: 6e94406a-a0e0-54ef-9aaf-b304810d844f
+		summarizeBy: none
+		sourceColumn: Período Relativo
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Hierarquia de Datas'
+		lineageTag: 5451dda7-9a25-542b-bad3-d1007af2a6b4
+
+		level Ano
+			lineageTag: e2ed5601-a564-5642-b591-96865b10ab1c
+			column: Ano
+
+		level Trimestre
+			lineageTag: 3a26c750-fc85-503b-9109-7515f32726f9
+			column: Trimestre
+
+		level 'Mês'
+			lineageTag: df559f0f-edae-548c-8c4f-ed6353030cf7
+			column: 'Mês Abrev'
+
+		level Dia
+			lineageTag: c1a78ff3-f8bd-540e-825d-d19d2a51a860
+			column: Dia
+
+	partition dCalendario = m
+		mode: import
+		queryGroup: 'Dimensões'
+		source =
+				let
+				    DatasFato = fVendas[Data da Venda],
+				    MinDataFato = List.Min(DatasFato),
+				    MaxDataFato = List.Max(DatasFato),
+				    AnoMax = Date.Year(MaxDataFato),
+				    MesMax = Date.Month(MaxDataFato),
+				    DiaMax = Date.Day(MaxDataFato),
+				    DataInicial = #date(Date.Year(MinDataFato), 1, 1),
+				    DataFinal = #date(AnoMax, 12, 31),
+				    QtdeDias = Duration.Days(DataFinal - DataInicial) + 1,
+				    ListaDatas = List.Dates(DataInicial, QtdeDias, #duration(1, 0, 0, 0)),
+				    TabelaBase = Table.FromList(ListaDatas, Splitter.SplitByNothing(), type table [Data = date]),
+				    AddAno = Table.AddColumn(TabelaBase, "Ano", each Date.Year([Data]), Int64.Type),
+				    AddSemestre = Table.AddColumn(AddAno, "Semestre", each if Date.Month([Data]) <= 6 then "S1" else "S2", type text),
+				    AddTrimNum = Table.AddColumn(AddSemestre, "Trimestre Num", each Date.QuarterOfYear([Data]), Int64.Type),
+				    AddTrim = Table.AddColumn(AddTrimNum, "Trimestre", each "T" & Text.From([Trimestre Num]), type text),
+				    AddAnoTrimNum = Table.AddColumn(AddTrim, "Ano Trimestre Num", each [Ano] * 10 + [Trimestre Num], Int64.Type),
+				    AddAnoTrim = Table.AddColumn(AddAnoTrimNum, "Ano-Trimestre", each Text.From([Ano]) & "-T" & Text.From([Trimestre Num]), type text),
+				    AddMesNum = Table.AddColumn(AddAnoTrim, "Mês Num", each Date.Month([Data]), Int64.Type),
+				    AddNomeMes = Table.AddColumn(AddMesNum, "Nome do Mês", each Text.Proper(Date.ToText([Data], "MMMM", "pt-BR")), type text),
+				    AddMesAbrev = Table.AddColumn(AddNomeMes, "Mês Abrev", each Text.Proper(Text.Replace(Date.ToText([Data], "MMM", "pt-BR"), ".", "")), type text),
+				    AddAnoMesNum = Table.AddColumn(AddMesAbrev, "Ano Mês Num", each [Ano] * 100 + [Mês Num], Int64.Type),
+				    AddAnoMes = Table.AddColumn(AddAnoMesNum, "Ano-Mês", each [Mês Abrev] & "/" & Text.From([Ano]), type text),
+				    AddSemana = Table.AddColumn(AddAnoMes, "Semana do Ano", each Date.WeekOfYear([Data], Day.Monday), Int64.Type),
+				    AddDia = Table.AddColumn(AddSemana, "Dia", each Date.Day([Data]), Int64.Type),
+				    AddDiaSemNum = Table.AddColumn(AddDia, "Dia da Semana Num", each Date.DayOfWeek([Data], Day.Monday) + 1, Int64.Type),
+				    AddDiaSem = Table.AddColumn(AddDiaSemNum, "Dia da Semana", each Text.Proper(Date.ToText([Data], "dddd", "pt-BR")), type text),
+				    AddTipoDia = Table.AddColumn(AddDiaSem, "Tipo de Dia", each if [Dia da Semana Num] >= 6 then "Fim de Semana" else "Dia Útil", type text),
+				    AddUltimoAno = Table.AddColumn(AddTipoDia, "É Último Ano", each [Ano] = AnoMax, type logical),
+				    AddPenultimoAno = Table.AddColumn(AddUltimoAno, "É Penúltimo Ano", each [Ano] = (AnoMax - 1), type logical),
+				    AddUltimoMes = Table.AddColumn(AddPenultimoAno, "É Último Mês", each [Ano] = AnoMax and [Mês Num] = MesMax, type logical),
+				    AddYTD = Table.AddColumn(AddUltimoMes, "É YTD", each ([Mês Num] * 100 + [Dia]) <= (MesMax * 100 + DiaMax), type logical),
+				    AddPeriodoRelativo = Table.AddColumn(
+				        AddYTD,
+				        "Período Relativo",
+				        each if [Ano] = AnoMax then "Ano Atual (" & Text.From(AnoMax) & ")"
+				             else if [Ano] = (AnoMax - 1) then "Ano Anterior (" & Text.From(AnoMax - 1) & ")"
+				             else "Histórico",
+				        type text
+				    )
+				in
+				    AddPeriodoRelativo
+
+	annotation PBI_ResultType = Table

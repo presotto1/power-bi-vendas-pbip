@@ -1,0 +1,97 @@
+/// Dimensão de Clientes tratada a partir de Clientes.txt (UTF-16 LE)
+table dCliente
+	lineageTag: bca01c82-1865-59bc-92c7-ec7604e6b6f6
+
+	column ID_Cliente
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 2350e1cc-65fd-5633-a0e9-5c87b9376e3a
+		summarizeBy: none
+		sourceColumn: ID_Cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cliente
+		dataType: string
+		isDefaultLabel
+		lineageTag: c97b72ca-7408-5d09-949e-a74a34ef6f30
+		summarizeBy: none
+		sourceColumn: Cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Data de Nascimento'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 8997fde4-9778-5aa8-97e9-f3ba7049d7f5
+		summarizeBy: none
+		sourceColumn: Data de Nascimento
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Estado Civil'
+		dataType: string
+		lineageTag: 087bca7f-59da-5cb5-b55f-feb26ff765d1
+		summarizeBy: none
+		sourceColumn: Estado Civil
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Gênero'
+		dataType: string
+		lineageTag: c07799a0-4948-511d-bf4f-804d0bd3b3fe
+		summarizeBy: none
+		sourceColumn: Gênero
+
+		annotation SummarizationSetBy = Automatic
+
+	column Escolaridade
+		dataType: string
+		lineageTag: 1fd7798c-d798-532d-8134-9be8469d4898
+		summarizeBy: none
+		sourceColumn: Escolaridade
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCliente = m
+		mode: import
+		queryGroup: 'Dimensões'
+		source =
+				let
+				    Fonte = Csv.Document(
+				        File.Contents(PastaRaiz & "\Dimensão\Clientes.txt"),
+				        [Delimiter = "#(tab)", Columns = 8, Encoding = 1200, QuoteStyle = QuoteStyle.None]
+				    ),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    FiltroLinhas = Table.SelectRows(Cabecalhos, each [ID_Cliente] <> null and Text.Trim(Text.From([ID_Cliente])) <> ""),
+				    LimpaTexto = Table.TransformColumns(
+				        FiltroLinhas,
+				        {
+				            {"Primeiro Nome", each Text.Proper(Text.Clean(Text.Trim(_))), type text},
+				            {"Sobrenome", each Text.Proper(Text.Clean(Text.Trim(_))), type text},
+				            {"Data Nascimento", each Text.Replace(Text.Clean(Text.Trim(_)), "'", ""), type text},
+				            {"Estado Civil", each Text.Clean(Text.Trim(_)), type text},
+				            {"Gênero", each Text.Proper(Text.Clean(Text.Trim(_))), type text},
+				            {"Educação", each Text.Clean(Text.Trim(_)), type text}
+				        }
+				    ),
+				    Tipos = Table.TransformColumnTypes(LimpaTexto, {{"ID_Cliente", Int64.Type}, {"ID_Cidade", Int64.Type}}),
+				    TipoDataEUA = Table.TransformColumnTypes(Tipos, {{"Data Nascimento", type date}}, "en-US"),
+				    SemDuplicados = Table.Distinct(TipoDataEUA, {"ID_Cliente"}),
+				    AddNomeCompleto = Table.AddColumn(SemDuplicados, "Cliente", each [Primeiro Nome] & " " & [Sobrenome], type text),
+				    RemoveColunasAux = Table.RemoveColumns(AddNomeCompleto, {"Primeiro Nome", "Sobrenome", "ID_Cidade"}),
+				    Renomeado = Table.RenameColumns(
+				        RemoveColunasAux,
+				        {
+				            {"Data Nascimento", "Data de Nascimento"},
+				            {"Educação", "Escolaridade"}
+				        }
+				    )
+				in
+				    Renomeado
+
+	annotation PBI_ResultType = Table

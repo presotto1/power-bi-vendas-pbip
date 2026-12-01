@@ -1,0 +1,41 @@
+/// Dimensão de Canais de Venda (Internet e Loja Física)
+table dCanal
+	lineageTag: efb34399-0ef1-51c9-a2ec-d78d367661e4
+
+	column ID_Canal
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 9bea9e58-8619-5780-8008-01448a8eba7b
+		summarizeBy: none
+		sourceColumn: ID_Canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Canal de Venda'
+		dataType: string
+		isDefaultLabel
+		lineageTag: 1d8e0504-8d5c-5ea0-9e7e-f124f8584b92
+		summarizeBy: none
+		sourceColumn: Canal de Venda
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCanal = m
+		mode: import
+		queryGroup: 'Dimensões'
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(PastaRaiz & "\Dimensão\Canal.xlsx"), null, true),
+				    Planilha = Fonte{[Item="Planilha1",Kind="Sheet"]}[Data],
+				    Cabecalhos = Table.PromoteHeaders(Planilha, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"ID_Canal", Int64.Type}, {"Descricao_Canal", type text}}),
+				    SemNulos = Table.SelectRows(Tipos, each [ID_Canal] <> null and [Descricao_Canal] <> null),
+				    Padronizado = Table.TransformColumns(SemNulos, {{"Descricao_Canal", each Text.Clean(Text.Trim(_)), type text}}),
+				    SemDuplicados = Table.Distinct(Padronizado, {"ID_Canal"}),
+				    Renomeado = Table.RenameColumns(SemDuplicados, {{"Descricao_Canal", "Canal de Venda"}})
+				in
+				    Renomeado
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "63d386c4839568443658",
+  "displayName": "Tooltip - Estado",
+  "displayOption": "ActualSize",
+  "width": 320,
+  "height": 240,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F4F6F9'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "type": "Tooltip",
+  "visibility": "HiddenInViewMode",
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "70d3d57b58dd2b1c69b1",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dLocalidade"
+              }
+            },
+            "Property": "UF"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "User"
+      }
+    ]
+  },
+  "pageBinding": {
+    "name": "147760548df511706d92",
+    "type": "Tooltip",
+    "parameters": [
+      {
+        "name": "2f1f5d5cecad31fe0f21",
+        "boundFilter": "70d3d57b58dd2b1c69b1",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dLocalidade"
+              }
+            },
+            "Property": "UF"
+          }
+        }
+      }
+    ]
+  }
+}

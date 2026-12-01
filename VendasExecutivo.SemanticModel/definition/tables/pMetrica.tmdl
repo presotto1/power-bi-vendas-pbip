@@ -1,0 +1,50 @@
+/// Parâmetro de Campos (Field Parameter) para alternar dinamicamente entre Receita, Quantidade e Margem
+table pMetrica
+	lineageTag: 38196f9f-0568-53c8-8a62-e4ab92ad7c50
+
+	column 'Métrica'
+		dataType: string
+		lineageTag: ecf3deb9-7c9b-51b1-a921-f68b372dc108
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Ordem Métrica'
+		relatedColumnDetails
+			groupByColumn: 'Campos Métrica'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Campos Métrica'
+		dataType: string
+		isHidden
+		lineageTag: 9712ef68-4e49-560c-b902-d3d5a9953d63
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Ordem Métrica'
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ordem Métrica'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c28feadf-6166-5102-a677-89d3af7b1108
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pMetrica = calculated
+		mode: import
+		source =
+				{
+				    ("Receita", NAMEOF('_Medidas'[Receita]), 0),
+				    ("Quantidade", NAMEOF('_Medidas'[Quantidade]), 1),
+				    ("Margem", NAMEOF('_Medidas'[Margem (R$)]), 2)
+				}
+
+	annotation PBI_ResultType = Table

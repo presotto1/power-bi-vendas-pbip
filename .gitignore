@@ -1,0 +1,22 @@
+# ==============================================================================
+# Power BI Project (.pbip) — Arquivos locais, temporários e de cache
+# ==============================================================================
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/unappliedChanges.json
+
+# Binários legados / templates compilados do Power BI Desktop
+*.pbix
+*.pbit
+
+# Projeto paralelo da versão Web HTML (repositório separado)
+Dashboard.html/
+
+# Arquivos temporários do Excel (locks abertos durante edição)
+~$*.xlsx
+~$*.xls
+
+# Arquivos de sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini

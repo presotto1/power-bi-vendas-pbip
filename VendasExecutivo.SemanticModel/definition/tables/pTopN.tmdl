@@ -1,0 +1,28 @@
+/// Parâmetro What-If para controle dinâmico do Top N / Bottom N de produtos
+table pTopN
+	lineageTag: 6a6b8b64-0df2-5f02-8835-dfce69acd0d4
+
+	/// Retorna o valor N selecionado pelo usuário no segmentador Top N (padrão = 10).
+	measure 'Top N Selecionado' = SELECTEDVALUE ( 'pTopN'[Top N], 10 )
+		formatString: 0
+		lineageTag: 313079e9-792b-597a-a184-9b377a1d9d78
+
+	column 'Top N'
+		dataType: int64
+		formatString: 0
+		lineageTag: 32fabf79-11c5-54e0-8e64-c02c109db5ae
+		summarizeBy: none
+		sourceColumn: [Value]
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pTopN = calculated
+		mode: import
+		source =
+				GENERATESERIES ( 5, 30, 5 )
+
+	annotation PBI_ResultType = Table

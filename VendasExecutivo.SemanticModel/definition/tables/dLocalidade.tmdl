@@ -1,0 +1,153 @@
+/// Dimensão Geográfica (Região > Estado > Cidade) enriquecida a partir de Cidade.xlsx
+table dLocalidade
+	lineageTag: d2be6cbf-b86e-5ce7-9440-2ac84b0537fe
+
+	column ID_Cidade
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 729d2eb1-3324-5e5a-8d17-20c37f44df28
+		summarizeBy: none
+		sourceColumn: ID_Cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Região'
+		dataType: string
+		lineageTag: 8084f589-26a2-5e3d-a118-b7c353935d92
+		summarizeBy: none
+		sourceColumn: Região
+
+		annotation SummarizationSetBy = Automatic
+
+	column Estado
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: 7fe57c3a-fc0e-50ee-94c3-87db90aa45d2
+		summarizeBy: none
+		sourceColumn: Estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column UF
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: f23f7344-a63c-5ef9-853a-acf13a1f2e41
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Estado - UF'
+		dataType: string
+		lineageTag: bfc914fe-e6b2-51ab-9030-057826e8e878
+		summarizeBy: none
+		sourceColumn: Estado - UF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cidade
+		dataType: string
+		isDefaultLabel
+		dataCategory: City
+		lineageTag: e97f1371-044d-5c81-b720-18608f79d873
+		summarizeBy: none
+		sourceColumn: Cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'País'
+		dataType: string
+		isHidden
+		dataCategory: Country
+		lineageTag: c74e22a2-ee2b-57c3-9ac0-45a78c5f2b36
+		summarizeBy: none
+		sourceColumn: País
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Localização Mapa'
+		dataType: string
+		isHidden
+		dataCategory: Place
+		lineageTag: 8c9bfd2b-155f-5f42-b95e-ddb709a00bfa
+		summarizeBy: none
+		sourceColumn: Localização Mapa
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Hierarquia Geográfica'
+		lineageTag: 23cf79d7-a66f-555b-9a23-ef34e1329dbd
+
+		level 'Região'
+			lineageTag: 0d3e305c-81b9-5049-afd8-984549a36af8
+			column: 'Região'
+
+		level Estado
+			lineageTag: 57adf449-7f8d-5203-8751-b461efdbaba2
+			column: Estado
+
+		level Cidade
+			lineageTag: f6f0faae-cb90-5074-a421-0af5ad189254
+			column: Cidade
+
+	partition dLocalidade = m
+		mode: import
+		queryGroup: 'Dimensões'
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents(PastaRaiz & "\Dimensão\Cidade.xlsx"), null, true),
+				    Planilha = Fonte{[Item="Planilha1",Kind="Sheet"]}[Data],
+				    Cabecalhos = Table.PromoteHeaders(Planilha, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalhos, {{"ID_Cidade", Int64.Type}, {"Cidade", type text}, {"UF", type text}}),
+				    SemNulos = Table.SelectRows(Tipos, each [ID_Cidade] <> null and [UF] <> null),
+				    Padronizado = Table.TransformColumns(
+				        SemNulos,
+				        {
+				            {"Cidade", each Text.Proper(Text.Clean(Text.Trim(_))), type text},
+				            {"UF", each Text.Upper(Text.Clean(Text.Trim(_))), type text}
+				        }
+				    ),
+				    SemDuplicados = Table.Distinct(Padronizado, {"ID_Cidade"}),
+				    MapaUF = #table(
+				        type table [UF = text, Estado = text, Região = text],
+				        {
+				            {"AC", "Acre", "Norte"},
+				            {"AL", "Alagoas", "Nordeste"},
+				            {"AM", "Amazonas", "Norte"},
+				            {"AP", "Amapá", "Norte"},
+				            {"BA", "Bahia", "Nordeste"},
+				            {"CE", "Ceará", "Nordeste"},
+				            {"DF", "Distrito Federal", "Centro-Oeste"},
+				            {"ES", "Espírito Santo", "Sudeste"},
+				            {"GO", "Goiás", "Centro-Oeste"},
+				            {"MA", "Maranhão", "Nordeste"},
+				            {"MG", "Minas Gerais", "Sudeste"},
+				            {"MS", "Mato Grosso do Sul", "Centro-Oeste"},
+				            {"MT", "Mato Grosso", "Centro-Oeste"},
+				            {"PA", "Pará", "Norte"},
+				            {"PB", "Paraíba", "Nordeste"},
+				            {"PE", "Pernambuco", "Nordeste"},
+				            {"PI", "Piauí", "Nordeste"},
+				            {"PR", "Paraná", "Sul"},
+				            {"RJ", "Rio de Janeiro", "Sudeste"},
+				            {"RN", "Rio Grande do Norte", "Nordeste"},
+				            {"RO", "Rondônia", "Norte"},
+				            {"RR", "Roraima", "Norte"},
+				            {"RS", "Rio Grande do Sul", "Sul"},
+				            {"SC", "Santa Catarina", "Sul"},
+				            {"SE", "Sergipe", "Nordeste"},
+				            {"SP", "São Paulo", "Sudeste"},
+				            {"TO", "Tocantins", "Norte"}
+				        }
+				    ),
+				    Mesclado = Table.NestedJoin(SemDuplicados, {"UF"}, MapaUF, {"UF"}, "Geo", JoinKind.LeftOuter),
+				    Expandido = Table.ExpandTableColumn(Mesclado, "Geo", {"Estado", "Região"}, {"Estado", "Região"}),
+				    AddEstadoUF = Table.AddColumn(Expandido, "Estado - UF", each [Estado] & " (" & [UF] & ")", type text),
+				    AddPais = Table.AddColumn(AddEstadoUF, "País", each "Brasil", type text),
+				    AddLocalMapa = Table.AddColumn(AddPais, "Localização Mapa", each [Estado] & ", Brasil", type text)
+				in
+				    AddLocalMapa
+
+	annotation PBI_ResultType = Table

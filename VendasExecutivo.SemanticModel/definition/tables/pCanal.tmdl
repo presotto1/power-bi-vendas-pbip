@@ -1,0 +1,39 @@
+/// Grupo de cálculo executivo para seleção única de Canal de Venda ("Todos os Canais", "Internet", "Loja Física")
+table pCanal
+	lineageTag: df618392-beb1-58bc-9e4e-3bf17b8960a8
+
+	calculationGroup
+		precedence: 10
+
+		calculationItem 'Todos os Canais' = SELECTEDMEASURE ()
+
+		calculationItem Internet =
+				CALCULATE (
+				    SELECTEDMEASURE (),
+				    KEEPFILTERS ( 'dCanal'[Canal de Venda] = "Internet" )
+				)
+
+		calculationItem 'Loja Física' =
+				CALCULATE (
+				    SELECTEDMEASURE (),
+				    KEEPFILTERS ( 'dCanal'[Canal de Venda] = "Loja Física" )
+				)
+
+	column 'Canal Selecionado'
+		dataType: string
+		lineageTag: f62757a9-71de-57e1-8e59-98cb945cc1a6
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: 'Ordem Canal'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ordem Canal'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4204e67e-a75a-51d2-b1c1-14763d9fe753
+		summarizeBy: none
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic

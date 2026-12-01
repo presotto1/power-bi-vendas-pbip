@@ -1,0 +1,24 @@
+relationship 957de670-a75c-5570-b701-82bcf2f161fa
+	fromColumn: fVendas.'Data da Venda'
+	toColumn: dCalendario.Data
+
+relationship 024a45d7-4011-51e1-8631-5e809947e5b4
+	isActive: false
+	fromColumn: fVendas.'Data da Entrega'
+	toColumn: dCalendario.Data
+
+relationship b58a21e1-5399-5c3c-b1fd-dbd028f0ddfe
+	fromColumn: fVendas.ID_Produto
+	toColumn: dProduto.ID_Produto
+
+relationship 54f432bc-5769-598e-be9d-31114769b1b4
+	fromColumn: fVendas.ID_Localidade
+	toColumn: dLocalidade.ID_Cidade
+
+relationship a546f39d-1c5b-5c68-8431-1dee2d28c08d
+	fromColumn: fVendas.ID_Cliente
+	toColumn: dCliente.ID_Cliente
+
+relationship bc0edd59-195f-52cf-97b8-0424015ee7d8
+	fromColumn: fVendas.ID_Canal
+	toColumn: dCanal.ID_Canal

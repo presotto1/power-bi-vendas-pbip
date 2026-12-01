@@ -1,0 +1,179 @@
+/// Tabela Fato de Vendas consolidando todos os arquivos da pasta Fato (2010–2021)
+table fVendas
+	lineageTag: 713e1255-6af0-5769-835f-8cf8ee0be47f
+
+	column 'Data da Venda'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 9e8288ee-d3f5-5051-a640-843861e9edd2
+		summarizeBy: none
+		sourceColumn: Data da Venda
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Data da Entrega'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 6a96ef7c-59cd-50a9-9605-8b4bd41bfc69
+		summarizeBy: none
+		sourceColumn: Data da Entrega
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ID_Canal
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dfcb09ca-2ff5-5670-bfb7-e7ec14d0406c
+		summarizeBy: none
+		sourceColumn: ID_Canal
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_Cliente
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a5bd009e-a333-5ce4-9867-dbe690843bdb
+		summarizeBy: none
+		sourceColumn: ID_Cliente
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_Localidade
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ebd1bb96-6590-5a49-b087-3adfeefe435d
+		summarizeBy: none
+		sourceColumn: ID_Localidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_Pedido
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b248cf82-cd6e-58b9-a9e6-adcd85b95f8b
+		summarizeBy: none
+		sourceColumn: ID_Pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pedido
+		dataType: string
+		lineageTag: 4a8eca23-82d3-5d80-99c8-8d4499c680b8
+		summarizeBy: none
+		sourceColumn: Pedido
+
+		annotation SummarizationSetBy = Automatic
+
+	column ID_Produto
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3be557d0-cadb-58ac-a780-ddde0906150b
+		summarizeBy: none
+		sourceColumn: ID_Produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantidade
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: a053dc27-1907-59c0-ab3e-e67415779843
+		summarizeBy: sum
+		sourceColumn: Quantidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Valor Total'
+		dataType: decimal
+		isHidden
+		formatString: """R$""\ #,0;-""R$""\ #,0;""R$""\ 0"
+		lineageTag: 4b71a8dc-7832-5421-a37a-ec8219206040
+		summarizeBy: sum
+		sourceColumn: Valor Total
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fVendas = m
+		mode: import
+		queryGroup: Fatos
+		source =
+				let
+				    // 1. Leitura dinâmica de todos os arquivos .xlsx da pasta Fato (ignorando temporários ~$)
+				    ArquivosPasta = Folder.Files(PastaRaiz & "\Fato"),
+				    FiltroXlsx = Table.SelectRows(
+				        ArquivosPasta,
+				        each Text.Lower([Extension]) = ".xlsx" and not Text.StartsWith([Name], "~$")
+				    ),
+				    ExtraiTabelas = Table.AddColumn(
+				        FiltroXlsx,
+				        "DadosArquivo",
+				        each
+				            let
+				                Wb = Excel.Workbook([Content], null, true),
+				                Planilha = Wb{[Item="Planilha1",Kind="Sheet"]}[Data],
+				                PulaCabecalhoRelatorio = Table.Skip(Planilha, 4),
+				                PromoveCabecalho = Table.PromoteHeaders(PulaCabecalhoRelatorio, [PromoteAllScalars=true]),
+				                ColunasEsperadas = Table.SelectColumns(
+				                    PromoveCabecalho,
+				                    {"Data_Venda", "Data_Entrega", "ID_Canal", "ID_Cliente", "ID_Pedido", "ID_Produto", "Qtde", "Valor Total"}
+				                ),
+				                RemoveLinhasVazias = Table.SelectRows(ColunasEsperadas, each [ID_Pedido] <> null and [Data_Venda] <> null)
+				            in
+				                RemoveLinhasVazias
+				    ),
+				    Consolidado = Table.Combine(ExtraiTabelas[DadosArquivo]),
+				    Tipos = Table.TransformColumnTypes(
+				        Consolidado,
+				        {
+				            {"Data_Venda", type date},
+				            {"Data_Entrega", type date},
+				            {"ID_Canal", Int64.Type},
+				            {"ID_Cliente", Int64.Type},
+				            {"ID_Pedido", Int64.Type},
+				            {"ID_Produto", Int64.Type},
+				            {"Qtde", Int64.Type},
+				            {"Valor Total", Currency.Type}
+				        }
+				    ),
+				    SemDuplicados = Table.Distinct(Tipos),
+				
+				    // 2. Desnormalização da chave geográfica ID_Localidade (ID_Cidade) a partir de Clientes.txt para Star Schema puro
+				    ClientesBruto = Csv.Document(
+				        File.Contents(PastaRaiz & "\Dimensão\Clientes.txt"),
+				        [Delimiter = "#(tab)", Columns = 8, Encoding = 1200, QuoteStyle = QuoteStyle.None]
+				    ),
+				    ClientesCab = Table.PromoteHeaders(ClientesBruto, [PromoteAllScalars = true]),
+				    MapaClienteCidade = Table.Distinct(
+				        Table.TransformColumnTypes(
+				            Table.SelectColumns(
+				                Table.SelectRows(ClientesCab, each [ID_Cliente] <> null and Text.Trim(Text.From([ID_Cliente])) <> ""),
+				                {"ID_Cliente", "ID_Cidade"}
+				            ),
+				            {{"ID_Cliente", Int64.Type}, {"ID_Cidade", Int64.Type}}
+				        ),
+				        {"ID_Cliente"}
+				    ),
+				    JoinLocalidade = Table.NestedJoin(SemDuplicados, {"ID_Cliente"}, MapaClienteCidade, {"ID_Cliente"}, "Loc", JoinKind.LeftOuter),
+				    ExpLocalidade = Table.ExpandTableColumn(JoinLocalidade, "Loc", {"ID_Cidade"}, {"ID_Localidade"}),
+				    AddPedidoFmt = Table.AddColumn(ExpLocalidade, "Pedido", each "#" & Text.PadStart(Text.From([ID_Pedido]), 6, "0"), type text),
+				    Renomeado = Table.RenameColumns(
+				        AddPedidoFmt,
+				        {
+				            {"Data_Venda", "Data da Venda"},
+				            {"Data_Entrega", "Data da Entrega"},
+				            {"Qtde", "Quantidade"}
+				        }
+				    )
+				in
+				    Renomeado
+
+	annotation PBI_ResultType = Table

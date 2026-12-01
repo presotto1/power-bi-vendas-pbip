@@ -1,0 +1,173 @@
+/// Dimensão de Produtos desnormalizada (Produto + Subcategoria + Categoria + Marca) para Star Schema puro
+table dProduto
+	lineageTag: 2184082a-e18c-5a55-95c2-eee28560ea87
+
+	column ID_Produto
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 49ae094d-cac8-5fbb-9320-e83189204ced
+		summarizeBy: none
+		sourceColumn: ID_Produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Código SKU'
+		dataType: string
+		lineageTag: d19c342e-d698-50c8-8968-41a4beb1aa6b
+		summarizeBy: none
+		sourceColumn: Código SKU
+
+		annotation SummarizationSetBy = Automatic
+
+	column Produto
+		dataType: string
+		isDefaultLabel
+		lineageTag: 09230b1d-4675-5f5b-94e6-667b310b1d9d
+		summarizeBy: none
+		sourceColumn: Produto
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Descrição Base'
+		dataType: string
+		lineageTag: 0f6e1bd3-9260-5cb5-8c60-93cee5df0b5b
+		summarizeBy: none
+		sourceColumn: Descrição Base
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categoria
+		dataType: string
+		lineageTag: dc0d46b4-cde8-568f-82fd-9a1376e1b048
+		summarizeBy: none
+		sourceColumn: Categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subcategoria
+		dataType: string
+		lineageTag: ed75b1f6-1239-5ece-80d8-270a3cc3372f
+		summarizeBy: none
+		sourceColumn: Subcategoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column Marca
+		dataType: string
+		lineageTag: 82ea9b2a-f3bb-5e51-9ff4-f79768abcf64
+		summarizeBy: none
+		sourceColumn: Marca
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Preço de Tabela'
+		dataType: decimal
+		formatString: """R$""\ #,0.00;-""R$""\ #,0.00;""R$""\ #,0.00"
+		lineageTag: d0704464-9a3e-5de3-9478-c198b6d427c3
+		summarizeBy: none
+		sourceColumn: Preço de Tabela
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tributo Unitário'
+		dataType: decimal
+		formatString: """R$""\ #,0.00;-""R$""\ #,0.00;""R$""\ #,0.00"
+		lineageTag: ae0474ad-2bee-5faf-a395-f4d8879502bf
+		summarizeBy: none
+		sourceColumn: Tributo Unitário
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Custo Unitário'
+		dataType: decimal
+		formatString: """R$""\ #,0.00;-""R$""\ #,0.00;""R$""\ #,0.00"
+		lineageTag: d2235e0a-4277-536e-baca-edccb8081693
+		summarizeBy: none
+		sourceColumn: Custo Unitário
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Hierarquia de Produto'
+		lineageTag: 0e3c5741-a6f6-5c33-b237-91a32ecadef4
+
+		level Categoria
+			lineageTag: ada73502-167c-52b5-9393-2675196e7f23
+			column: Categoria
+
+		level Subcategoria
+			lineageTag: a6a93bf8-83f6-5413-be9c-d0f707ffcae6
+			column: Subcategoria
+
+		level Produto
+			lineageTag: b96e0818-8a03-51ca-81a9-75c3ecb11d09
+			column: Produto
+
+	partition dProduto = m
+		mode: import
+		queryGroup: 'Dimensões'
+		source =
+				let
+				    // 1. Produto base (tratando a duplicidade de ID_Produto = 1127 mantendo o 1º registro validado na fato)
+				    FonteProd = Excel.Workbook(File.Contents(PastaRaiz & "\Dimensão\Produto.xlsx"), null, true){[Item="Planilha1",Kind="Sheet"]}[Data],
+				    CabProd = Table.PromoteHeaders(FonteProd, [PromoteAllScalars=true]),
+				    TiposProd = Table.TransformColumnTypes(
+				        CabProd,
+				        {
+				            {"ID_Subcategoria", Int64.Type},
+				            {"ID_Produto", Int64.Type},
+				            {"Descricao_Produto", type text},
+				            {"ID_Marca", Int64.Type},
+				            {"Preco_Unitario", Currency.Type},
+				            {"Tributos", Currency.Type},
+				            {"Custo", Currency.Type}
+				        }
+				    ),
+				    ProdValidos = Table.SelectRows(TiposProd, each [ID_Produto] <> null),
+				    ProdLimpo = Table.TransformColumns(ProdValidos, {{"Descricao_Produto", each Text.Clean(Text.Trim(_)), type text}}),
+				    ProdUnico = Table.Distinct(ProdLimpo, {"ID_Produto"}),
+				
+				    // 2. Subcategoria
+				    FonteSub = Excel.Workbook(File.Contents(PastaRaiz & "\Dimensão\Subcategoria.xlsx"), null, true){[Item="Planilha1",Kind="Sheet"]}[Data],
+				    CabSub = Table.PromoteHeaders(FonteSub, [PromoteAllScalars=true]),
+				    TiposSub = Table.TransformColumnTypes(CabSub, {{"ID_Categoria", Int64.Type}, {"ID_Subcategoria", Int64.Type}, {"Subcategoria", type text}}),
+				    SubUnica = Table.Distinct(Table.TransformColumns(Table.SelectRows(TiposSub, each [ID_Subcategoria] <> null), {{"Subcategoria", each Text.Clean(Text.Trim(_)), type text}}), {"ID_Subcategoria"}),
+				
+				    // 3. Categoria
+				    FonteCat = Excel.Workbook(File.Contents(PastaRaiz & "\Dimensão\Categoria.xlsx"), null, true){[Item="Planilha1",Kind="Sheet"]}[Data],
+				    CabCat = Table.PromoteHeaders(FonteCat, [PromoteAllScalars=true]),
+				    TiposCat = Table.TransformColumnTypes(CabCat, {{"ID_Categoria", Int64.Type}, {"Categoria", type text}}),
+				    CatUnica = Table.Distinct(Table.TransformColumns(Table.SelectRows(TiposCat, each [ID_Categoria] <> null), {{"Categoria", each Text.Clean(Text.Trim(_)), type text}}), {"ID_Categoria"}),
+				
+				    // 4. Marca
+				    FonteMarca = Excel.Workbook(File.Contents(PastaRaiz & "\Dimensão\Marca.xlsx"), null, true){[Item="Planilha1",Kind="Sheet"]}[Data],
+				    CabMarca = Table.PromoteHeaders(FonteMarca, [PromoteAllScalars=true]),
+				    TiposMarca = Table.TransformColumnTypes(CabMarca, {{"ID_Marca", Int64.Type}, {"Marca", type text}}),
+				    MarcaUnica = Table.Distinct(Table.TransformColumns(Table.SelectRows(TiposMarca, each [ID_Marca] <> null), {{"Marca", each Text.Clean(Text.Trim(_)), type text}}), {"ID_Marca"}),
+				
+				    // 5. Desnormalização Star Schema
+				    JoinSub = Table.NestedJoin(ProdUnico, {"ID_Subcategoria"}, SubUnica, {"ID_Subcategoria"}, "Sub", JoinKind.LeftOuter),
+				    ExpSub = Table.ExpandTableColumn(JoinSub, "Sub", {"ID_Categoria", "Subcategoria"}, {"ID_Categoria", "Subcategoria"}),
+				    JoinCat = Table.NestedJoin(ExpSub, {"ID_Categoria"}, CatUnica, {"ID_Categoria"}, "Cat", JoinKind.LeftOuter),
+				    ExpCat = Table.ExpandTableColumn(JoinCat, "Cat", {"Categoria"}, {"Categoria"}),
+				    JoinMarca = Table.NestedJoin(ExpCat, {"ID_Marca"}, MarcaUnica, {"ID_Marca"}, "Mrc", JoinKind.LeftOuter),
+				    ExpMarca = Table.ExpandTableColumn(JoinMarca, "Mrc", {"Marca"}, {"Marca"}),
+				
+				    // 6. Colunas amigáveis e chave natural única de exibição Produto (Descrição + Marca)
+				    AddSKU = Table.AddColumn(ExpMarca, "Código SKU", each "SKU-" & Text.From([ID_Produto]), type text),
+				    AddProdutoUnico = Table.AddColumn(AddSKU, "Produto", each [Descricao_Produto] & " (" & [Marca] & ")", type text),
+				    RemoveChavesSnowflake = Table.RemoveColumns(AddProdutoUnico, {"ID_Subcategoria", "ID_Categoria", "ID_Marca"}),
+				    Renomeado = Table.RenameColumns(
+				        RemoveChavesSnowflake,
+				        {
+				            {"Descricao_Produto", "Descrição Base"},
+				            {"Preco_Unitario", "Preço de Tabela"},
+				            {"Tributos", "Tributo Unitário"},
+				            {"Custo", "Custo Unitário"}
+				        }
+				    )
+				in
+				    Renomeado
+
+	annotation PBI_ResultType = Table

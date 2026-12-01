@@ -1,0 +1,13 @@
+/// Caminho raiz parametrizado contendo as subpastas 'Fato' e 'Dimensão'
+expression PastaRaiz =
+		"C:\Users\preso\Desktop\Projetos\Materiais\Power BI Carbon" meta [
+			IsParameterQuery = true,
+			Type = "Text",
+			IsParameterQueryRequired = true
+		]
+	lineageTag: ca2c2cad-9159-5484-b53d-1c39be7b0176
+	queryGroup: 'Parâmetros'
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Text

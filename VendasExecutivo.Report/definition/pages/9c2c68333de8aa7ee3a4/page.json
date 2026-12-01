@@ -1,0 +1,46 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "9c2c68333de8aa7ee3a4",
+  "displayName": "Produtos & ABC",
+  "displayOption": "FitToPage",
+  "width": 1280,
+  "height": 720,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F4F6F9'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "8a8ae8b163acaf891453",
+      "target": "07391e6b8e666a89a168",
+      "type": "NoFilter"
+    },
+    {
+      "source": "07391e6b8e666a89a168",
+      "target": "8a8ae8b163acaf891453",
+      "type": "NoFilter"
+    }
+  ]
+}
