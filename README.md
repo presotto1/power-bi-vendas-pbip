@@ -12,22 +12,22 @@ Projeto executivo de Business Intelligence desenvolvido no padrão moderno **Pow
 ### 1. Visão Executiva
 Painel consolidado com 6 KPIs executivos e comparativo YoY, evolução mensal (Ano Atual vs. Ano Anterior e Média Móvel 3M), Top Categorias com drill-down, Tile Map geográfico por UF, ranking em barras por estado e tabela síntese com Categoria Líder.
 
-![Visão Executiva](img/01-visao-executiva.png)
+![Visão Executiva](img/01-visao-executiva.jpg)
 
 ### 2. Categorias / UF
 Matriz `Estado × Categoria` com mapa de calor (`% na UF`) exibindo todas as categorias sem rolagem horizontal, gráficos ampliados de Categorias do Estado e Drill-Down hierárquico (`UF → Categoria → Subcategoria → Produto`), indicador de Categoria Líder e tabela dinâmica de Top N produtos.
 
-![Categorias por Estado](img/02-categorias-uf.png)
+![Categorias por Estado](img/02-categorias-uf.jpg)
 
 ### 3. Análise YoY
 Comparativo Year-over-Year com destaques automáticos de Maior Alta e Maior Queda por categoria, combo mensal (`Atual vs. LY` + `Var. YoY %`), gráfico de cascata (*Waterfall*) por categoria, variação por UF ordenada por valor e tabela de decomposição com `Contribuição YoY (p.p.)`.
 
-![Análise YoY](img/03-analise-yoy.png)
+![Análise YoY](img/03-analise-yoy.jpg)
 
 ### 4. Produtos & ABC
 Análise de portfólio com Curva ABC / Pareto (classificação `A ≤ 80%`, `B ≤ 95%`, `C > 95%`), gráfico de dispersão (`Quantidade × Receita`), comparativo lado a lado de **Top N vs. Bottom N** produtos (conjuntos disjuntos controlados por `pTopN`) e evolução mensal do produto.
 
-![Produtos e Curva ABC](img/04-produtos-abc.png)
+![Produtos e Curva ABC](img/04-produtos-abc.jpg)
 
 ---
 
